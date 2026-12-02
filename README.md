@@ -92,7 +92,7 @@ Example:
 
 ## Known limitations
 
-- MRNG construction is O(n^2) per node set (each point is tested against all
+- MRNG construction is O(n^2) (each point is tested against all
   others) and the candidates are tested in index order rather than by increasing
   distance, so the result is an approximation of a true MRNG.
 - Nearest neighbours in the graphs come from LSH buckets, so they are approximate.
@@ -106,5 +106,4 @@ Example:
   assignment, not optimised.
 - The `-N` neighbour list in the output is ranked by distance in the encoded
   space; `cluster` ignores `-qe` and `-full`, and `cube` ignores `-R` and `-id`.
-- The code has no automated tests, and the latest changes to it have not been
-  compiled or run.
+- The code has no automated tests.
