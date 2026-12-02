@@ -2,7 +2,7 @@
 #include <cstdlib>
 
 //constructor init parameters
-HashTable::HashTable(int K_DIM,int TABLESIZE,int DIM) :TABLESIZE(TABLESIZE),K_DIM(K_DIM),v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE){
+HashTable::HashTable(int K_DIM,int TABLESIZE,int DIM) :TABLESIZE(TABLESIZE>0?TABLESIZE:1),K_DIM(K_DIM),v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE>0?TABLESIZE:1){
     //init distributions
     random_device rd;
     mt19937 generator(rd());

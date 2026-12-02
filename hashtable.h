@@ -34,8 +34,8 @@ class HashTable{
         const int TABLESIZE;
         uint g(vector<int> p);
         uint g(vector<double> p);
-        int hash(vector<int> p){return g(p)%TABLESIZE;};
-        int hash(vector<double> p){return g(p)%TABLESIZE;};
+        int hash(vector<int> p){return (g(p)%M_NUM)%TABLESIZE;};
+        int hash(vector<double> p){return (g(p)%M_NUM)%TABLESIZE;};
     public:
         vector<HTObject> getBucket(vector<int> p){return table[hash(p)];}; //get corresponding bucket for int and double vector
         vector<HTObject> getBucket(vector<double> p){return table[hash(p)];};
