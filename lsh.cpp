@@ -25,13 +25,17 @@ int main(int argc, char* argv[]){
     string queryFile = (args.count("q")==1) ? args["q"] : "query.dat";
     string inputEncFile = (args.count("de")==1) ? args["de"] : "x_train_enc4.txt";
     string queryEncFile = (args.count("qe")==1) ? args["qe"] : "x_test_enc4.txt";
-    int datasize;
+    int datasize=0;
     fprintf(stdout,"how many data do you want to use (up to 60000) ?\n");
     cin >> datasize;
 
     vector<vector<int>> photos=readInput(inputFile,datasize);  
     vector<vector<int>> photosEnc = readEncoded(inputEncFile,datasize);
     //vector<vector<int>> photosEnc = photos;
+    if (photos.empty() || photos.size()!=photosEnc.size()){
+        cerr << "input and encoded input are empty or have different sizes\n";
+        return 1;
+    }
     HashTable *ht[L];
     for (int i=0; i < L ; i++){
         ht[i] = new HashTable(K_DIM,photosEnc.size()/128,photosEnc[0].size());
@@ -45,7 +49,7 @@ int main(int argc, char* argv[]){
 
     cout << "finished training\n";
     fflush(stdout);
-    int loops;
+    int loops=0;
     string contFlag;
 
     fprintf(stdout,"how many queries do you want to execute ?\n");
@@ -53,6 +57,10 @@ int main(int argc, char* argv[]){
     vector<vector<int>> queries = readQuery(queryFile,loops);  //read as many queries as given from user
     vector<vector<int>> queriesEnc = readEncoded(queryEncFile,loops);
     //vector<vector<int>> queriesEnc = queries;
+    if (queries.empty() || queries.size()!=queriesEnc.size()){
+        cerr << "queries and encoded queries are empty or have different sizes\n";
+        return 1;
+    }
     if (args.count("o")==0){
         fprintf(stdout,"Please provide name of output file (Give \"d\" to continue with \"output.txt\")\n");
         cin >> outputFile;

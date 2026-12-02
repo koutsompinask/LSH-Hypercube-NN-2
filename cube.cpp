@@ -31,13 +31,21 @@ int main(int argc, char* argv[]){
     string outputFile = (args.count("o")==1) ? args["o"] : "";
     string inputEncFile = (args.count("de")==1) ? args["de"] : "x_train_enc4.txt";
     string queryEncFile = (args.count("qe")==1) ? args["qe"] : "x_test_enc4.txt";
-    int datasize;
+    int datasize=0;
     fprintf(stdout,"how many data do you want to use (up to 60000) ?\n");
     cin >> datasize;
     //init cube
     vector<vector<int>> photos=readInput(inputFile,datasize);  
     vector<vector<int>> photosEnc = readEncoded(inputEncFile,datasize);
     //vector<vector<int>> photosEnc = photos;
+    if (photos.empty() || photos.size()!=photosEnc.size()){
+        cerr << "input and encoded input are empty or have different sizes\n";
+        return 1;
+    }
+    if (D<1 || D>30){
+        cerr << "-k (hypercube dimensions) must be between 1 and 30\n";
+        return 1;
+    }
 
     HyperCube hc(D,photosEnc[0].size());
 
@@ -48,7 +56,7 @@ int main(int argc, char* argv[]){
 
     cout << "finished training\n";
 
-    int loops;
+    int loops=0;
     string contFlag;
 
     fprintf(stdout,"how many queries do you want to execute ?\n");
@@ -56,6 +64,10 @@ int main(int argc, char* argv[]){
     vector<vector<int>> queries = readQuery(queryFile,loops);  //read as many queries as given from user
     vector<vector<int>> queriesEnc = readEncoded(queryEncFile,loops);
     //vector<vector<int>> queriesEnc = queries;
+    if (queries.empty() || queries.size()!=queriesEnc.size()){
+        cerr << "queries and encoded queries are empty or have different sizes\n";
+        return 1;
+    }
 
     if (args.count("o")==0){
         fprintf(stdout,"Please provide name of output file (Give \"d\" to continue with \"output.txt\")\n");
