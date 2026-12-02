@@ -29,7 +29,8 @@ map<string, int> getClusterConf(string filename){//parse config file
         string key;
         int value;
 
-        if (!(iss >> key >> value)) { //this line parses the line of the file with 2 tokens (1 string 1 int)
+        if (!(iss >> key)) continue; //skip blank lines
+        if (!(iss >> value)) { //this line parses the line of the file with 2 tokens (1 string 1 int)
             cerr << "Failed to parse line: " << line << endl;
             exit(-1);
         }
@@ -361,7 +362,7 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
     for (int i=0;i<photos.size();i++){
         //find second nearest
         double mindist = -1.0;
-        int secNearest ;
+        int secNearest = -1;
         for(int j=0;j<centroids.size();j++){
             if (belongsTo[i]==j) continue;
             double d = dist(photos[i],centroids[j]);
@@ -370,6 +371,7 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
                 secNearest = j;
             }
         }
+        if (secNearest<0 || clusterAssignment[secNearest].empty()) continue; //no other non-empty cluster to compare with
         //compute avgA
         double avgA = 0.0;
         for(int index : clusterAssignment[belongsTo[i]]){
@@ -393,7 +395,7 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
     //calculating means and printing
     cout << "sillouete [" ;
     for (int i=0; i<s.size() ; i++) {
-        s[i]/=clusterAssignment[i].size();
+        if (!clusterAssignment[i].empty()) s[i]/=clusterAssignment[i].size();
         cout << s[i] << ", ";
     }
     s.push_back(sil/photos.size());

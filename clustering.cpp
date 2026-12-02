@@ -34,13 +34,17 @@ int main(int argc,char *argv[]){
     const int M = (confMap.count("M")==1) ? confMap["M"] : M_DEF;
     const int PROBES = (confMap.count("PROBES")==1) ? confMap["PROBES"] : PROBES_DEF;
     
-    int datasize;
+    int datasize=0;
     fprintf(stdout,"how many data do you want to use (up to 60000) ?\n");
     cin >> datasize;
 
     srand(time(NULL));//seed for rand
     vector<vector<int>> photos=readInput(inputFile,datasize);//read part of input file (to slow with whole dataset)
     vector<vector<int>> photosEnc=readEncoded(inputEncFile,datasize);
+    if (photos.empty() || photos.size()!=photosEnc.size() || K<1 || K>photosEnc.size()){
+        cerr << "input and encoded input are empty or have different sizes, or K is out of range\n";
+        return 1;
+    }
     vector<vector<int>> intCentroids=init(photosEnc,K); //init++
     vector<vector<double>> centroids(intCentroids.size()); 
     //cast centroids to double numbers
