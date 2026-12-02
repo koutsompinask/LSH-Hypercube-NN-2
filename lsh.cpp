@@ -69,6 +69,8 @@ int main(int argc, char* argv[]){
 
     ofstream output ;
     output=ofstream(outputFile);
+    streambuf *origCoutBuf = cout.rdbuf();
+    struct CoutRestore { streambuf *b; ~CoutRestore() { cout.rdbuf(b); } } coutRestore{origCoutBuf};
     if (output.is_open()) {
         cout.rdbuf(output.rdbuf());
     }
