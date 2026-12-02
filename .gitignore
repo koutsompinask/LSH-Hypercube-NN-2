@@ -2,5 +2,18 @@ gm.txt
 .vscode/settings.json
 out1mem.txt
 out2.txt
-output.txt
 out1.txt
+output*.txt
+
+# datasets (see README for how to obtain/generate them)
+input.dat
+query.dat
+x_train_enc*.txt
+x_test_enc*.txt
+
+# build artifacts
+*.o
+lsh
+cube
+cluster
+graph_search
