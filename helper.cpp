@@ -60,6 +60,17 @@ double dist(const vector<double> &p,const vector<double> &q){
     return sqrt(dist);
 }
 
+//check the 16 byte idx header: magic 2051 (ubyte, 3 dims) and 28x28 images
+static void checkImageHeader(const unsigned char *h,const string &filename){
+    bool magicOk = h[0]==0 && h[1]==0 && h[2]==8 && h[3]==3;
+    bool rowsOk = h[8]==0 && h[9]==0 && h[10]==0 && h[11]==28;
+    bool colsOk = h[12]==0 && h[13]==0 && h[14]==0 && h[15]==28;
+    if (!magicOk || !rowsOk || !colsOk){
+        cerr << filename << " is not an idx image file of 28x28 images\n";
+        exit(-1);
+    }
+}
+
 vector<vector<int>> readInput(string filename,int limit=0){
     FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
     if (!file) {
@@ -72,7 +83,11 @@ vector<vector<int>> readInput(string filename,int limit=0){
     int i=0,j=0;
     bool clear=true;
     int x=fread(&byte, sizeof(unsigned char), 16, file);
-    if (x<16) exit(-1);//error
+    if (x<16) {
+        cerr << "File too short: " << filename << endl;
+        exit(-1);
+    }
+    checkImageHeader(byte,filename);
     while (!feof(file)) {
         //read photo
         x=fread(&byte, sizeof(unsigned char), DIM, file);
@@ -105,7 +120,11 @@ vector<vector<int>> readQuery(string filename,int limit){
     bool clear=true;
     int x=fread(&byte, sizeof(unsigned char), 16, file);
     int i=0;
-    if (x<16) exit(-1);//error
+    if (x<16) {
+        cerr << "File too short: " << filename << endl;
+        exit(-1);
+    }
+    checkImageHeader(byte,filename);
     while (!feof(file) && i<limit) {
         //read photo
         x=fread(&byte, sizeof(unsigned char), DIM, file);
@@ -132,7 +151,7 @@ vector<vector<int>> readEncoded(string filename,int limit=0){
 
     // Check if the file is open
     if (!infile.is_open()) {
-        cerr << "Error opening file" << endl;
+        cerr << "Error opening file: " << filename << endl;
         exit(-1);
     }
 
@@ -148,6 +167,7 @@ vector<vector<int>> readEncoded(string filename,int limit=0){
         while (iss >> value) {
             row.push_back(value);
         }
+        if (row.empty()) continue; //skip blank lines
         encodedData.push_back(row);
         i++;
         if (limit!=0 && i==limit) break;
@@ -170,10 +190,11 @@ void printImage(vector<int> query){
 int bSearch(vector<double> p, int l, int r, double x){
     if (l<=r){
         int mid=(l+r)/2;
-        if ( (p[mid-1] < x) && (p[mid] >= x)){
+        double prev = (mid>0) ? p[mid-1] : -1.0; //no element before the first one
+        if ( (prev < x) && (p[mid] >= x)){
             return mid;
         }
-        if (p[mid-1] >= x ){
+        if (prev >= x ){
             return bSearch(p, l, mid-1, x);
         }
         if (p[mid] < x ){
