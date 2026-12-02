@@ -28,11 +28,15 @@ int main(int argc,char *argv[]){
     string inputEncFile = (args.count("de")==1) ? args["de"] : "x_train_enc4.txt";
     string queryEncFile = (args.count("qe")==1) ? args["qe"] : "x_test_enc4.txt";
     fprintf(stdout,"How many data do you want to include?\n");
-    int x;
+    int x=0;
     cin >> x;
     vector<vector<int>> photos = readInput(inputFile,x);
     vector<vector<int>> photosEnc = readEncoded(inputEncFile,x);
     //vector<vector<int>> photosEnc = photos;
+    if (photos.empty() || photos.size()!=photosEnc.size()){
+        cerr << "input and encoded input are empty or have different sizes\n";
+        return 1;
+    }
     Graph *g; //abstract class
     string method;
     //init abstract class based on argument
@@ -43,12 +47,16 @@ int main(int argc,char *argv[]){
         g = new Mrng(photosEnc,l);
         method = "MRNG";
     }
-    int loops;
+    int loops=0;
     fprintf(stdout,"how many queries do you want to execute ?\n");
     cin >> loops;
-    vector<vector<int>> queries = readQuery("query.dat",loops);
+    vector<vector<int>> queries = readQuery(queryFile,loops);
     vector<vector<int>> queriesEnc = readEncoded(queryEncFile,loops);
     //vector<vector<int>> queriesEnc = queries;
+    if (queries.empty() || queries.size()!=queriesEnc.size()){
+        cerr << "queries and encoded queries are empty or have different sizes\n";
+        return 1;
+    }
 
     if (args.count("o")==0){
         fprintf(stdout,"Please provide name of output file (Give \"d\" to continue with \"output3.txt\")\n");
@@ -64,7 +72,7 @@ int main(int argc,char *argv[]){
     cout << method << " Results\n";
     string contFlag;
     bool repeat=true;
-    double avgAf,maf=-1; //keep maf 
+    double avgAf=0,maf=-1; //keep maf 
     std::chrono::microseconds avgReal(0),avgApprox(0); 
     int qCount=0; 
     for (int k=0; k<queriesEnc.size() ; k++){

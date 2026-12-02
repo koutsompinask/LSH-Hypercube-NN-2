@@ -69,6 +69,7 @@ priority_queue<PQObject> Gnns::search(const vector<int> &query,chrono::microseco
                 counter++;
                 if (counter>=E) break; //stop if we checked E neighbours
             }
+            if (minInd==-1) break; //node has no neighbours
             if( min < yDist || yDist==-1){//if found neighbour closer to query update and continue
                 y=minInd;
                 yDist=min;
