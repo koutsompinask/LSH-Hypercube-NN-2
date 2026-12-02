@@ -37,6 +37,17 @@ Mrng::Mrng(const vector<vector<int>> &points,const int l):Graph(points),l(l){
                 indices.insert(v.index);
             }
         }
+        if (minInd==-1){ //lsh buckets were empty, fall back to brute force
+            for (int j=0;j<points.size();j++){
+                if (j==i) continue;
+                double d=dist(points[j],points[i]);
+                if (min==-1 || d<min){
+                    min = d;
+                    minInd = j;
+                }
+            }
+        }
+        if (minInd==-1) continue; //only one point, no neighbours
         neighbours[i].push_back(PQObject(min,points[minInd],minInd)); //add nearest neighbour
         LpInd.insert(minInd);
         LpInd.insert(i); //add them to lp
@@ -47,7 +58,7 @@ Mrng::Mrng(const vector<vector<int>> &points,const int l):Graph(points),l(l){
             for(auto t: neighbours[i]){ //for each t
                 double pt = t.getDistance();
                 double rt = dist(t.getVector(),points[j]);
-                if (pr>pr || pr>rt) { //if pr the longest in prt we shouldnt add it
+                if (pr>pt && pr>rt) { //if pr the longest in prt we shouldnt add it
                     notLongest=false;
                     break;
                 }
@@ -80,6 +91,15 @@ Mrng::Mrng(const vector<vector<int>> &points,const int l):Graph(points),l(l){
             indices.insert(v.index);
         }
     }
+    if (minInd==-1){ //lsh buckets were empty, fall back to brute force
+        for (int j=0;j<points.size();j++){
+            double d=dist(points[j],mean);
+            if (min==-1 || d<min){
+                min = d;
+                minInd = j;
+            }
+        }
+    }
     //save navigation node
     navigationNode=minInd;
     navigationVector=points[navigationNode];
@@ -101,6 +121,7 @@ priority_queue<PQObject> Mrng::search(const vector<int> &query,chrono::microseco
     priority_queue<PQObject> checked;
     //another for checked nodes
     for (int i=1; i < l ;){
+        if (R.empty()) break; //graph exhausted before l nodes were checked
         PQObject q = R.top();
         R.pop();
         if (indices.count(q.getIndex())>0) continue; //if already checked
